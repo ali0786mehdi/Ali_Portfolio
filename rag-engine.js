@@ -108,60 +108,42 @@
         return;
       }
 
-      // Otherwise, build sliding chunks across sentences
-      let currentSentences = [];
-      let currentLen = 0;
-
-      for (let sIdx = 0; sIdx < sentences.length; sIdx++) {
-        const sentence = sentences[sIdx];
-        const addedLen = (currentLen > 0 ? 1 : 0) + sentence.length;
-
-        if (currentLen + addedLen <= chunkSize || currentSentences.length === 0) {
-          currentSentences.push(sentence);
-          currentLen += addedLen;
-        } else {
-          // Commit current chunk
-          const chunkStr = currentSentences.join(' ');
-          chunks.push({
-            id: globalChunkId++,
-            text: chunkStr,
-            source: `${docName} (p.${pIdx + 1}, c.${chunks.length + 1})`,
-            paragraphIndex: pIdx,
-            sentences: [...currentSentences],
-            terms: tokenize(chunkStr),
-            charLength: chunkStr.length
-          });
-
-          // Slide window with overlap: preserve trailing sentences up to overlap length
-          let overlapSentences = [];
-          let overlapLen = 0;
-          for (let k = currentSentences.length - 1; k >= 0; k--) {
-            const cand = currentSentences[k];
-            if (overlapLen + cand.length <= overlap || overlapSentences.length === 0) {
-              overlapSentences.unshift(cand);
-              overlapLen += cand.length + 1;
-            } else {
-              break;
-            }
-          }
-
-          currentSentences = [...overlapSentences, sentence];
-          currentLen = currentSentences.join(' ').length;
-        }
-      }
-
-      if (currentSentences.length > 0) {
-        const chunkStr = currentSentences.join(' ');
+      let parts = [];
+      function flush() {
+        const chunkText = parts.join(' ');
         chunks.push({
           id: globalChunkId++,
-          text: chunkStr,
+          text: chunkText,
           source: `${docName} (p.${pIdx + 1}, c.${chunks.length + 1})`,
           paragraphIndex: pIdx,
-          sentences: currentSentences,
-          terms: tokenize(chunkStr),
-          charLength: chunkStr.length
+          sentences: parts.slice(),
+          terms: tokenize(chunkText),
+          charLength: chunkText.length
         });
       }
+
+      function append(part) {
+        if (parts.length && parts.join(' ').length + 1 + part.length > chunkSize) {
+          flush();
+          const budget = Math.min(overlap, chunkSize - part.length - 1);
+          while (parts.length && parts.join(' ').length > budget) parts.shift();
+        }
+        parts.push(part);
+      }
+
+      for (let sentence of sentences) {
+        while (sentence.length > chunkSize) {
+          let end = sentence.lastIndexOf(' ', chunkSize);
+          if (end <= 0) {
+            end = chunkSize;
+            if (/[\uD800-\uDBFF]/.test(sentence[end - 1])) end--;
+          }
+          append(sentence.slice(0, end).trimEnd());
+          sentence = sentence.slice(end).trimStart();
+        }
+        if (sentence) append(sentence);
+      }
+      if (parts.length) flush();
     });
 
     return chunks;
@@ -387,7 +369,7 @@
       const qTerms = tokenize(query).map(stem);
       const candidates = [];
 
-      rankedChunks.slice(0, 3).forEach(c => {
+      rankedChunks.filter(c => c.score >= 0.30).slice(0, 3).forEach(c => {
         c.chunk.sentences.forEach((sent, sIdx) => {
           const sentTerms = tokenize(sent).map(stem);
           const matches = qTerms.filter(t => sentTerms.includes(t));
@@ -507,7 +489,7 @@
         bm25Score: c.bm25Score || 0,
         x,
         y,
-        isRetrieved: c.score >= 0.15
+        isRetrieved: i < 3 && c.score >= 0.30
       };
     });
 
@@ -519,7 +501,7 @@
 
   // --- Curated Datasets ---
   const DATASETS = {
-    portfolio: `Ali Mehdi Mirza is a Computer Engineering student at Vidyalankar Institute of Technology (VIT), Mumbai, maintaining a high academic standing with a CGPA of 9.95 out of 10. He specializes in full-stack web development and AI-driven systems.
+    portfolio: `Ali Mehdi Mirza is a Computer Engineering student at Vidyalankar Institute of Technology (VIT), Mumbai, maintaining a high academic standing with a CGPA of 9.24 out of 10. He specializes in full-stack web development and AI-driven systems.
 
 Ali's core technical stack includes the MERN stack (MongoDB, Express.js, React, Node.js), TypeScript, Prisma, PostgreSQL, Docker, and Python. For artificial intelligence and generative applications, he leverages the Google Gemini API, OpenAI APIs, and modern RAG pipeline architectures. He also practices data structures and algorithms (DSA) in Python and JavaScript.
 

@@ -35,7 +35,7 @@ AliOS presents my experience, projects, skills, and contact details inside a lig
 | --- | --- | --- |
 | **AuthForge** | Authentication API built with TypeScript, Express, PostgreSQL, and Prisma, including JWT rotation, RBAC, OAuth2, 2FA, and rate limiting. | [Repository](https://github.com/ali0786mehdi/authforge) |
 | **Nexora** | Real-time chat platform exploring WebSockets, Redis Pub/Sub, queues, and scalable backend architecture. | [Repository](https://github.com/ali0786mehdi/nexora) |
-| **AI-Powered Study Planner** | MERN application that uses the Gemini API to generate personalized study schedules. | [Live demo](https://ai-study-planner-using-gemini.vercel.app/) · [Repository](https://github.com/ali0786mehdi/ai-study-planner) |
+| **AI-Powered Study Planner** | MERN application that uses the Gemini API to generate personalized study schedules. | [Live demo](https://ai-study-planner-using-gemini.vercel.app/) · [Repository](https://github.com/ali0786mehdi/AI-Study-Planner-using-gemini) |
 | **Bitly** | A URL shortener currently under development. | [Repository](https://github.com/ali0786mehdi/Bitly) |
 | **SSoC contributions** | Open-source work across algorithmic solutions and AI-driven automation projects. | [Algo-Infinity-Verse](https://github.com/Eshajha19/Algo-Infinity-Verse) · [AI-Agent-Automation](https://github.com/vmDeshpande/ai-agent-automation) |
 

@@ -268,6 +268,7 @@
         el.style.top = el.dataset.prevTop || "";
         el.style.left = el.dataset.prevLeft || "";
         el.style.right = el.dataset.prevRight || "";
+        el.style.transform = el.dataset.prevTransform || "";
         el.setAttribute("data-maximized", "false");
       } else {
         el.dataset.prevWidth = el.style.width;
@@ -275,6 +276,7 @@
         el.dataset.prevTop = el.style.top;
         el.dataset.prevLeft = el.style.left;
         el.dataset.prevRight = el.style.right;
+        el.dataset.prevTransform = el.style.transform;
         el.style.width = "min(920px, 94vw)";
         el.style.height = "80vh";
         el.style.top = "8vh";
@@ -353,7 +355,7 @@
       let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
 
       handle.addEventListener("pointerdown", (e) => {
-        if (window.innerWidth <= 720) return;
+        if (window.innerWidth <= 720 || el.dataset.maximized === "true") return;
         if (e.target.closest(".traffic")) return;
         dragging = true;
         const rect = el.getBoundingClientRect();
@@ -387,6 +389,7 @@
       let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0;
 
       handle.addEventListener("pointerdown", (e) => {
+        if (el.dataset.maximized === "true") return;
         resizing = true;
         const rect = el.getBoundingClientRect();
         startX = e.clientX; startY = e.clientY;
@@ -554,7 +557,7 @@
     const commands = {
       help: () =>
         "Available commands: about, skills, projects, experience, contact, resume, rag, whoami, theme [dark|light], open <app>, close <app>, clear, date, banner",
-      whoami: () => "ali-mehdi-mirza · Computer Engineering student, VIT Mumbai · CGPA 9.95",
+      whoami: () => "ali-mehdi-mirza · Computer Engineering student, VIT Mumbai · CGPA 9.24",
       about: () =>
         "Full-stack MERN developer & AI enthusiast, based in Mumbai. Building AuthForge, Nexora, and an AI study planner. Open to internships.",
       skills: () =>
@@ -823,9 +826,18 @@
   function initKeyboardShortcuts() {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const menu = $("#context-menu");
+        if (menu?.dataset.open === "true") {
+          menu.dataset.open = "false";
+          return;
+        }
+        if ($("#start-menu")?.dataset.open === "true") {
+          closeStartMenu();
+          $("#start-btn").focus();
+          return;
+        }
         const topId = WindowManager.getTopAppId();
         if (topId) WindowManager.minimize(topId);
-        closeStartMenu();
       }
     });
   }
