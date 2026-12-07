@@ -15,18 +15,7 @@
         so the assistant always responds accurately.
    ------------------------------------------------------------------- */
 
-const path = require('path');
-
-let RagEngine;
-try {
-  RagEngine = require(path.resolve(__dirname, '../../rag-engine.js'));
-} catch (e) {
-  try {
-    RagEngine = require('../rag-engine.js');
-  } catch (err) {
-    RagEngine = null;
-  }
-}
+const RagEngine = require('../../rag-engine.js');
 
 // Pre-index knowledge base
 let ragIndex = null;
@@ -71,7 +60,7 @@ exports.handler = async (event) => {
   try {
     const body = JSON.parse(event.body || '{}');
     message = (body.message || '').toString().slice(0, 1000).trim();
-    history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    history = Array.isArray(body.history) ? body.history.filter(h => h && typeof h.text === 'string').slice(-8) : [];
   } catch (e) {
     return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Invalid JSON body.' }) };
   }
@@ -87,13 +76,9 @@ exports.handler = async (event) => {
 
   if (index) {
     const searchRes = index.search(message, 5);
-    // Use top chunks above a soft threshold for context; always include at least top 3
-    const highConfidence = searchRes.topK.filter(c => c.score >= 0.30);
-    retrievedChunks = highConfidence.length >= 2 ? highConfidence : searchRes.topK.slice(0, 3);
-
-    // Generate grounded local fallback using all retrieved chunks
     const gen = RagEngine.GroundedGenerator.generate(message, searchRes.topK);
     if (!gen.abstain && gen.llmAnswer) {
+      retrievedChunks = gen.topChunks;
       localAnswer = gen.llmAnswer.replace(/\[C\d+\]/g, '').trim();
     }
   }
@@ -101,7 +86,7 @@ exports.handler = async (event) => {
   const apiKey = process.env.GEMINI_API_KEY;
 
   // If no Gemini key is configured on Netlify, return the high-quality local RAG answer
-  if (!apiKey) {
+  if (!apiKey || !retrievedChunks.length) {
     const fallbackReply = localAnswer || 
       "I'm AIMM, Ali's portfolio agent. I don't have verified context to answer that—try asking about Ali's stack, projects, experience, or education. Or use the Contact window to reach Ali directly.";
 
@@ -110,7 +95,7 @@ exports.handler = async (event) => {
       headers: CORS_HEADERS,
       body: JSON.stringify({
         reply: fallbackReply,
-        ragGrounded: true,
+        ragGrounded: !!localAnswer,
         sources: retrievedChunks.map(c => ({ id: c.id, source: c.source }))
       })
     };
@@ -140,7 +125,7 @@ If the context above does not contain enough information to answer the user's qu
 
   // 3. Call Google Gemini API with STRICT anti-hallucination settings
   const candidateModels = [
-    'gemini-2.0-flash',
+    process.env.GEMINI_MODEL || 'gemini-2.0-flash',
     'gemini-2.0-flash-lite',
     'gemini-1.5-flash'
   ];
@@ -162,13 +147,7 @@ If the context above does not contain enough information to answer the user's qu
               temperature: 0.05,     // Reduced from 0.15 to be more conservative
               topP: 0.9,
               topK: 10
-            },
-            safetySettings: [
-              {
-                category: 'HARM_CATEGORY_UNSPECIFIED',
-                threshold: 'BLOCK_NONE'
-              }
-            ]
+            }
           })
         }
       );

@@ -97,10 +97,29 @@
     ingest(false);
   });
 
+  const resultPanels = [scoreChartEl, traceTimeEl, traceEl, confidenceValEl,
+    riskValEl, answerEl, evidenceAnswerEl, llmAnswerEl];
+  const initialPanels = resultPanels.map(el => el.cloneNode(true));
+
   // Ingest & Index
   function ingest(runDefaultQuery = true) {
+    lastSearch = null;
+    projectedGraph = null;
+    resultPanels.forEach((el, i) => {
+      el.innerHTML = initialPanels[i].innerHTML;
+      el.className = initialPanels[i].className;
+    });
+    confidenceMeterEl.style.width = riskMeterEl.style.width = '0%';
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    graphTooltip.classList.remove('visible');
     const text = sourceText.value.trim();
     if (!text) {
+      currentChunks = [];
+      currentIndex = null;
+      docCountEl.textContent = '0 document sections';
+      charCountEl.textContent = chunkCountEl.textContent = vocabCountEl.textContent = '0';
+      queryStatusEl.textContent = 'Ingest a document first';
+      queryStatusEl.className = 'status-badge';
       chunkPreviewEl.innerHTML = '<p class="empty">Please enter or select knowledge text to ingest.</p>';
       indexStatusEl.textContent = 'Empty source';
       indexStatusEl.className = 'status-badge';
@@ -108,7 +127,7 @@
     }
 
     const chunkSize = parseInt(chunkSizeInput.value, 10) || 320;
-    const overlap = parseInt(overlapInput.value, 10) || 40;
+    const overlap = Number(overlapInput.value);
     const docName = sourceSelect.options[sourceSelect.selectedIndex]?.text || 'Document';
 
     currentChunks = RagEngine.chunkDocument(text, chunkSize, overlap, docName);
@@ -173,7 +192,7 @@
     const retrievedCount = gen.topChunks ? gen.topChunks.length : 0;
     queryStatusEl.textContent = gen.abstain
       ? '0 confident chunks (Abstained)'
-      : `${retrievedCount} evidence chunks retrieved (score ≥ 0.15)`;
+      : `${retrievedCount} evidence chunks retrieved (score ≥ 0.30)`;
     queryStatusEl.className = gen.abstain ? 'status-badge' : 'status-badge grounded';
 
     traceTimeEl.textContent = `${latency} ms · hybrid dense+sparse`;
@@ -217,8 +236,8 @@
       return;
     }
 
-    scoreChartEl.innerHTML = candidates.map(c => {
-      const isSelected = c.score >= 0.15;
+    scoreChartEl.innerHTML = candidates.map((c, rank) => {
+      const isSelected = rank < 3 && c.score >= 0.30;
       const barWidth = Math.max(4, Math.round(c.score * 100));
       return `
         <div class="score-row ${isSelected ? 'selected' : ''}" data-chunk-id="${c.id}" title="Click to view Chunk ${c.id}">
@@ -436,7 +455,7 @@
       </div>
       <div class="trace-step">
         <b>04 · CONTEXT WINDOW AUGMENTATION</b>
-        <p>${retrievedCount > 0 ? `Selected ${retrievedCount} authoritative chunks, preserving document citation anchors.` : 'No chunks passed minimum relevance threshold (0.15).'}</p>
+        <p>${retrievedCount > 0 ? `Selected ${retrievedCount} authoritative chunks, preserving document citation anchors.` : 'No chunks passed minimum relevance threshold (0.30).'}</p>
       </div>
       <div class="trace-step">
         <b>05 · GROUNDED SYNTHESIS & CITATIONS</b>
