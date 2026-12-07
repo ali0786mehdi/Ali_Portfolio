@@ -852,7 +852,54 @@
      Global keyboard shortcuts
   ------------------------------------------------------------------ */
   function initKeyboardShortcuts() {
+    const dialog = $("#app-shortcuts");
+    const toggle = $("#shortcut-toggle");
+    const shortcuts = new Map();
+    for (const icon of $$("#desktop-icons [data-shortcut]")) {
+      const key = icon.dataset.shortcut;
+      const button = document.createElement("button");
+      button.type = "button";
+      const label = $(".desktop-icon-label", icon).textContent;
+      const badge = document.createElement("kbd");
+      badge.textContent = key.toUpperCase();
+      button.append(badge, label);
+      button.setAttribute("aria-keyshortcuts", key.toUpperCase());
+      button.addEventListener("click", () => {
+        dialog.close();
+        icon.click();
+        const app = icon.dataset.windowTarget;
+        if (app && app !== "terminal") {
+          const title = $(".window-title", $("#window-" + app));
+          title.tabIndex = -1;
+          title.focus({ preventScroll: true });
+        }
+      });
+      $("#shortcut-list").append(button);
+      shortcuts.set(key, button);
+    }
+    toggle.addEventListener("click", () => dialog.showModal());
+
     document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === "/") {
+        if (document.body.dataset.booted !== "true") return;
+        e.preventDefault();
+        if (!e.repeat) {
+          if (dialog.open) dialog.close();
+          else dialog.showModal();
+        }
+        return;
+      }
+      if (dialog.open) {
+        if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) {
+          const button = shortcuts.get(e.key.toLowerCase());
+          if (button) {
+            e.preventDefault();
+            button.click();
+          }
+        }
+        return; // The dialog handles Tab, Enter and Escape natively.
+      }
       if (e.key === "Escape") {
         const menu = $("#context-menu");
         if (menu?.dataset.open === "true") {

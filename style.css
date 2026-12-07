@@ -619,3 +619,18 @@ code{ font-family: var(--font-mono); }
 @media (max-width: 420px){
   .desktop-icons{ left: .8rem; right: .8rem; }
 }
+
+/* Keyboard app launcher */
+#app-shortcuts {
+  width: min(28rem, 92vw); max-height: 82vh; margin: auto; padding: 1.25rem;
+  overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-window);
+  background: var(--panel); color: var(--ink); box-shadow: var(--shadow-window);
+}
+#app-shortcuts::backdrop { background: rgb(0 0 0 / .55); }
+#shortcut-tip { margin: .5rem 0 1rem; }
+#shortcut-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+#app-shortcuts button { color: inherit; text-align: left; padding: .5rem; border-radius: 4px; }
+#app-shortcuts button:is(:hover, :focus-visible) { outline: 2px solid var(--gold); }
+#shortcut-list kbd { display: inline-block; width: 1.6rem; color: var(--gold); }
+#app-shortcuts form { margin-top: .75rem; }
+.app-window[data-open="true"][data-minimized="false"] { transition-property: opacity, transform; }

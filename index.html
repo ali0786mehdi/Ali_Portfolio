@@ -66,6 +66,13 @@
   <div class="cursor" id="cursor" aria-hidden="true"></div>
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
+  <dialog id="app-shortcuts" aria-labelledby="shortcut-title" aria-describedby="shortcut-tip">
+    <h2 id="shortcut-title">App shortcuts</h2>
+    <p id="shortcut-tip">Press a letter to open an app. Use Ctrl + / (⌘ + / on Mac) to show this list.</p>
+    <div id="shortcut-list"></div>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+
   <div id="desktop" class="desktop" data-wallpaper="nebula">
     <div class="desktop-bg" aria-hidden="true"></div>
     <div class="desktop-bg-grid" aria-hidden="true"></div>
@@ -83,57 +90,58 @@
       <div class="status-bar-right">
         <span class="status-bar-item status-battery" id="status-battery" title="Focus level">🔋 100%</span>
         <span class="status-bar-item status-wifi" title="Open to remote">📶 Open to Remote</span>
+        <button class="status-menu-btn" id="shortcut-toggle" type="button" aria-haspopup="dialog" aria-controls="app-shortcuts" aria-keyshortcuts="Control+/ Meta+/">Shortcuts</button>
         <button class="status-bar-item theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light/dark mode">🌙</button>
         <span class="status-bar-item status-clock" id="status-clock">--:--</span>
       </div>
     </div>
 
     <div class="desktop-icons" id="desktop-icons">
-      <button class="desktop-icon" data-window-target="about" type="button">
+      <button class="desktop-icon" data-shortcut="a" data-window-target="about" type="button">
         <span class="desktop-icon-glyph">🧑‍💻</span>
         <span class="desktop-icon-label">About.me</span>
       </button>
-      <button class="desktop-icon" data-window-target="experience" type="button">
+      <button class="desktop-icon" data-shortcut="e" data-window-target="experience" type="button">
         <span class="desktop-icon-glyph">🗂️</span>
         <span class="desktop-icon-label">Experience</span>
       </button>
-      <button class="desktop-icon" data-window-target="skills" type="button">
+      <button class="desktop-icon" data-shortcut="s" data-window-target="skills" type="button">
         <span class="desktop-icon-glyph">🛠️</span>
         <span class="desktop-icon-label">Skills.sys</span>
       </button>
-      <button class="desktop-icon" data-window-target="projects" type="button">
+      <button class="desktop-icon" data-shortcut="p" data-window-target="projects" type="button">
         <span class="desktop-icon-glyph">🚀</span>
         <span class="desktop-icon-label">Projects</span>
       </button>
-      <button class="desktop-icon" data-window-target="hobbies" type="button">
+      <button class="desktop-icon" data-shortcut="h" data-window-target="hobbies" type="button">
         <span class="desktop-icon-glyph">🎧</span>
         <span class="desktop-icon-label">Hobbies</span>
       </button>
-      <button class="desktop-icon" data-window-target="ventures" type="button">
+      <button class="desktop-icon" data-shortcut="v" data-window-target="ventures" type="button">
         <span class="desktop-icon-glyph">👞</span>
         <span class="desktop-icon-label">Ventures</span>
       </button>
-      <button class="desktop-icon" data-window-target="ai-assistant" type="button">
+      <button class="desktop-icon" data-shortcut="i" data-window-target="ai-assistant" type="button">
         <span class="desktop-icon-glyph">🤖</span>
         <span class="desktop-icon-label">AIMM</span>
       </button>
-      <a class="desktop-icon" href="rag-lab.html" type="button">
+      <a class="desktop-icon" data-shortcut="r" href="rag-lab.html" type="button">
         <span class="desktop-icon-glyph">🧠</span>
         <span class="desktop-icon-label">RAG Lab</span>
       </a>
-      <button class="desktop-icon" data-window-target="terminal" type="button">
+      <button class="desktop-icon" data-shortcut="t" data-window-target="terminal" type="button">
         <span class="desktop-icon-glyph">▚</span>
         <span class="desktop-icon-label">Terminal</span>
       </button>
-      <button class="desktop-icon" data-window-target="contact" type="button">
+      <button class="desktop-icon" data-shortcut="c" data-window-target="contact" type="button">
         <span class="desktop-icon-glyph">✉️</span>
         <span class="desktop-icon-label">Contact</span>
       </button>
-      <a class="desktop-icon" href="AMM_Resume_internship%20(1).pdf" target="_blank" rel="noopener noreferrer">
+      <a class="desktop-icon" data-shortcut="d" href="AMM_Resume_internship%20(1).pdf" target="_blank" rel="noopener noreferrer">
         <span class="desktop-icon-glyph">📄</span>
         <span class="desktop-icon-label">Resume.pdf</span>
       </a>
-      <button class="desktop-icon" data-window-target="trash" type="button">
+      <button class="desktop-icon" data-shortcut="x" data-window-target="trash" type="button">
         <span class="desktop-icon-glyph">🗑️</span>
         <span class="desktop-icon-label">Trash</span>
       </button>
