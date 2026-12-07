@@ -512,13 +512,12 @@
         <div class="window-title">ali@portfolio: ~</div>
       </div>
       <div class="window-body terminal-body">
-        <div class="terminal-log" id="terminal-log">
-          <p>AliOS Terminal v1.0.0 — type <code>help</code> to see available commands.</p>
-        </div>
+        <div class="terminal-log" id="terminal-log" role="log" aria-label="Terminal history"></div>
         <div class="terminal-input-row">
           <span class="terminal-prompt">ali@portfolio:~$</span>
-          <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" spellcheck="false" />
+          <input type="text" id="terminal-input" class="terminal-input" aria-label="Terminal command" aria-describedby="terminal-help" autocomplete="off" spellcheck="false" />
         </div>
+        <p id="terminal-help" class="terminal-help">Type <code>help</code> and press Enter to list commands. Try <code>whoami</code> or <code>projects</code>. Use ↑ and ↓ for command history.</p>
       </div>
       <div class="window-resize-handle" data-resize-handle aria-hidden="true"></div>
     </section>

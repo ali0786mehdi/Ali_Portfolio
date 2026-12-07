@@ -203,7 +203,7 @@
         $(".traffic.minimize", el).addEventListener("click", () => minimize(appId));
         $(".traffic.maximize", el).addEventListener("click", () => toggleMaximize(appId));
 
-        el.addEventListener("pointerdown", () => focus(appId));
+        el.addEventListener("pointerdown", () => focus(appId, false));
 
         makeDraggable(el);
         makeResizable(el);
@@ -213,6 +213,9 @@
     function open(appId) {
       const w = windows[appId];
       if (!w) return;
+      if (appId === "terminal" && w.el.dataset.open !== "true") {
+        w.el.dispatchEvent(new Event("terminal-reset"));
+      }
       w.el.setAttribute("data-open", "true");
       w.el.setAttribute("data-minimized", "false");
       w.minimized = false;
@@ -288,13 +291,14 @@
       focus(appId);
     }
 
-    function focus(appId) {
+    function focus(appId, focusInput = true) {
       Object.keys(windows).forEach((id) => {
         windows[id].el.setAttribute("data-focused", id === appId ? "true" : "false");
       });
       const el = windows[appId].el;
       zCounter += 1;
       el.style.zIndex = zCounter;
+      if (appId === "terminal" && focusInput) $("#terminal-input").focus({ preventScroll: true });
       renderTaskbar();
     }
 
@@ -581,7 +585,6 @@
         p.textContent = text;
       }
       log.appendChild(p);
-      log.scrollTop = log.scrollHeight;
     }
 
     function escapeHtml(str) {
@@ -592,8 +595,8 @@
 
     function run(raw) {
       const trimmed = raw.trim();
+      printLine(raw, true);
       if (!trimmed) return;
-      printLine(trimmed, true);
       const [cmd, ...rest] = trimmed.split(/\s+/);
       const arg = rest.join(" ");
 
@@ -639,26 +642,51 @@
         window.location.href = "rag-lab.html";
         return;
       }
-      if (commands[cmd]) {
+      if (Object.prototype.hasOwnProperty.call(commands, cmd)) {
         printLine(commands[cmd]());
         return;
       }
       printLine("Command not found: " + cmd + " — type 'help' for a list of commands.");
     }
 
+    const body = input.closest(".terminal-body");
+    const hint = $("#terminal-help");
+    const history = [];
+    let position = 0;
+    let draft = "";
+
+    $("#window-terminal").addEventListener("terminal-reset", () => {
+      log.replaceChildren();
+      input.value = draft = "";
+      history.length = position = 0;
+      hint.hidden = false;
+      body.scrollTop = 0;
+    });
+
     input.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter") {
-        run(input.value);
-        input.value = "";
+        e.preventDefault();
+        const raw = input.value;
+        if (raw.trim()) history.push(raw);
+        position = history.length;
+        input.value = draft = "";
+        hint.hidden = true;
+        run(raw);
+        body.scrollTop = body.scrollHeight;
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (!history.length) return;
+        e.preventDefault();
+        if (position === history.length) draft = input.value;
+        position = Math.max(0, Math.min(history.length, position + (e.key === "ArrowUp" ? -1 : 1)));
+        input.value = position === history.length ? draft : history[position];
+        input.setSelectionRange(input.value.length, input.value.length);
       }
     });
 
-    const terminalWindow = $("#window-terminal");
-    if (terminalWindow) {
-      terminalWindow.addEventListener("pointerdown", () => {
-        setTimeout(() => input.focus(), 0);
-      });
-    }
+    body.addEventListener("click", () => {
+      if (!window.getSelection()?.toString()) input.focus({ preventScroll: true });
+    });
   }
 
   /* ------------------------------------------------------------------

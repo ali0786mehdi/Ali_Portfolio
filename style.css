@@ -305,6 +305,7 @@ code{ font-family: var(--font-mono); }
 .app-window--small{ width: min(360px, 88vw); }
 .app-window--ai{ width: min(420px, 90vw); height: 520px; max-height: 80vh; }
 .app-window--terminal{ width: min(560px, 90vw); }
+.app-window--terminal[data-open="true"][data-minimized="false"]{ transition-property: opacity, transform; }
 
 /* Default staggered positions (desktop). JS may override with inline styles once dragged. */
 [data-app="about"]{ top: 9%; left: 6%; }
@@ -520,14 +521,15 @@ code{ font-family: var(--font-mono); }
    ========================================================================== */
 .terminal-body{
   padding: 1rem 1.1rem; background: var(--term-bg); color: var(--term-green);
-  font-family: var(--font-mono); font-size: .78rem; display:flex; flex-direction:column; height: 320px;
+  font-family: var(--font-mono); font-size: .78rem; height: 320px; min-height: 0; overflow-y: auto;
 }
-.terminal-log{ flex:1; overflow-y:auto; margin-bottom: .6rem; }
+.terminal-log{ overflow-wrap: anywhere; white-space: pre-wrap; }
+.terminal-body .terminal-help{ margin: .5rem 0 0; }
 .terminal-log p{ margin: 0 0 .5rem; line-height: 1.6; color: var(--term-green); opacity: .92; }
-.terminal-log code{ color: var(--gold); }
+.terminal-help code{ color: var(--gold); }
 .terminal-input-row{ display:flex; align-items:center; gap: .5rem; flex-shrink: 0; }
 .terminal-prompt{ color: var(--gold); flex-shrink:0; }
-.terminal-input{ flex:1; background: transparent; border: none; color: var(--term-green); font-family: var(--font-mono); font-size: .78rem; }
+.terminal-input{ min-width:0; flex:1; background: transparent; border: none; color: var(--term-green); font-family: var(--font-mono); font-size: .78rem; }
 .terminal-input:focus{ outline: none; }
 
 /* ==========================================================================
