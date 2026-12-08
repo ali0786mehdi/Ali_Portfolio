@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>AliOS — Ali Mehdi Mirza | Full Stack Developer & AI Enthusiast</title>
+  <title>Ali Mehdi Mirza — Machine Learning &amp; Open Source</title>
   <meta name="description" content="Explore Ali Mehdi Mirza’s machine learning and full-stack projects, try the interactive retrieval lab, or download his résumé." />
   <meta name="author" content="Ali Mehdi Mirza" />
   <link rel="canonical" href="https://alimehdiport.netlify.app/" />
@@ -13,7 +13,7 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://alimehdiport.netlify.app/" />
-  <meta property="og:title" content="AliOS — Ali Mehdi Mirza | Full Stack Developer" />
+  <meta property="og:title" content="Ali Mehdi Mirza — Machine Learning &amp; Open Source" />
   <meta property="og:description" content="Explore Ali Mehdi Mirza’s machine learning and full-stack projects, try the interactive retrieval lab, or download his résumé." />
   <meta property="og:image" content="https://alimehdiport.netlify.app/profile.jpeg" />
 
@@ -49,7 +49,7 @@
 </head>
 <body data-theme="dark" data-booted="false">
 
-  <div id="boot-screen" class="boot-screen" aria-hidden="false">
+  <div id="boot-screen" class="boot-screen" data-hidden="true" aria-hidden="true">
     <div class="boot-logo">
       <span class="boot-logo-mark">A//</span>
       <span class="boot-logo-text">AliOS</span>
@@ -63,8 +63,6 @@
     <button id="boot-skip" class="boot-skip" type="button">Skip intro →</button>
   </div>
 
-  <div class="cursor" id="cursor" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
   <dialog id="app-shortcuts" aria-labelledby="shortcut-title" aria-describedby="shortcut-tip">
     <h2 id="shortcut-title">App shortcuts</h2>
@@ -81,20 +79,42 @@
     <div class="status-bar" id="status-bar">
       <div class="status-bar-left">
         <button class="status-menu-btn" id="start-btn" type="button" aria-haspopup="true" aria-expanded="false">
-          <span class="start-logo">A//</span> AliOS
+          <span class="start-logo">A//</span> Apps
         </button>
-        <span class="status-bar-item status-bar-menu" data-window-target="about">About</span>
-        <span class="status-bar-item status-bar-menu" data-window-target="projects">Projects</span>
-        <span class="status-bar-item status-bar-menu" data-window-target="ai-assistant">AIMM</span>
+        <button type="button" class="status-bar-item status-bar-menu" data-window-target="about">About</button>
+        <button type="button" class="status-bar-item status-bar-menu" data-window-target="projects">Projects</button>
+        <button type="button" class="status-bar-item status-bar-menu" data-window-target="ai-assistant">AIMM</button>
       </div>
       <div class="status-bar-right">
-        <span class="status-bar-item status-battery" id="status-battery" title="Focus level">🔋 100%</span>
-        <span class="status-bar-item status-wifi" title="Open to remote">📶 Open to Remote</span>
         <button class="status-menu-btn" id="shortcut-toggle" type="button" aria-haspopup="dialog" aria-controls="app-shortcuts" aria-keyshortcuts="Control+/ Meta+/">Shortcuts</button>
         <button class="status-bar-item theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light/dark mode">🌙</button>
         <span class="status-bar-item status-clock" id="status-clock">--:--</span>
       </div>
     </div>
+
+    <main class="workbench" aria-labelledby="portfolio-name">
+      <div class="workbench-inner">
+        <header class="identity">
+          <img src="profile.jpeg" alt="" width="52" height="52" />
+          <div><h1 id="portfolio-name">Ali Mehdi Mirza</h1><p>Machine learning · Mumbai</p></div>
+          <a class="identity-contact" href="mailto:alimehdimirza1010@gmail.com">Email me</a>
+        </header>
+        <article class="research-lead">
+          <h2>What happens when the traffic sensors <em>go quiet?</em></h2>
+          <p>I co-authored a study comparing seven forecasting models on traffic data from Los Angeles and the Bay Area. We tested what happens when readings disappear and entire groups of sensors fail.</p>
+          <div class="research-links">
+            <a href="https://doi.org/10.51244/IJRSI.2026.1307000373">Read the paper ↗</a>
+            <a href="https://github.com/ali0786mehdi/robustness-in-spatio-temporal-gnn-traffic-forecasting">Explore the experiments ↗</a>
+          </div>
+        </article>
+        <nav class="work-index" aria-label="More of my work">
+          <a href="rag-lab.html"><strong>RAG Lab</strong><span>Try the retrieval demo</span></a>
+          <a href="https://open-flow-sable.vercel.app/dashboard"><strong>OpenFlow</strong><span>Practice for placements</span></a>
+          <a href="AMM_Resume_internship%20(1).pdf" download><strong>Résumé</strong><span>Download PDF</span></a>
+          <button type="button" data-window-target="terminal"><strong>Terminal</strong><span>Explore by command</span></button>
+        </nav>
+      </div>
+    </main>
 
     <div class="desktop-icons" id="desktop-icons">
       <button class="desktop-icon" data-shortcut="a" data-window-target="about" type="button">

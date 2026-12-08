@@ -48,45 +48,6 @@
   }
 
   /* ------------------------------------------------------------------
-     2. Custom cursor
-  ------------------------------------------------------------------ */
-  function initCursor() {
-    const cursor = $("#cursor");
-    const ring = $("#cursorRing");
-    if (!cursor || !ring) return;
-    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
-
-    let ringX = 0, ringY = 0, mouseX = 0, mouseY = 0;
-
-    window.addEventListener("pointermove", (e) => {
-      mouseX = e.clientX; mouseY = e.clientY;
-      cursor.style.left = mouseX + "px";
-      cursor.style.top = mouseY + "px";
-    });
-
-    function raf() {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      ring.style.left = ringX + "px";
-      ring.style.top = ringY + "px";
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    const interactiveSelector = "button, a, input, textarea, .app-window, [data-drag-handle]";
-    document.addEventListener("pointerover", (e) => {
-      if (e.target.closest && e.target.closest(interactiveSelector)) {
-        ring.classList.add("is-active");
-      }
-    });
-    document.addEventListener("pointerout", (e) => {
-      if (e.target.closest && e.target.closest(interactiveSelector)) {
-        ring.classList.remove("is-active");
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------
      3. Boot sequence
   ------------------------------------------------------------------ */
   function initBoot() {
@@ -104,9 +65,10 @@
       "Almost there…"
     ];
 
-    const alreadyBooted = storage.get("alios:booted", false);
+    const alreadyBooted = storage.get("alios:booted", true);
 
     function finishBoot() {
+      screen.setAttribute("aria-hidden", "true");
       screen.setAttribute("data-hidden", "true");
       document.body.setAttribute("data-booted", "true");
       storage.set("alios:booted", true);
@@ -119,6 +81,8 @@
       return;
     }
 
+    screen.setAttribute("data-hidden", "false");
+    screen.setAttribute("aria-hidden", "false");
     let pct = 0;
     let msgIndex = 0;
     status.textContent = messages[0];
@@ -440,10 +404,12 @@
     if (!startBtn || !startMenu) return;
 
     function openMenu() {
+      startMenu.setAttribute("aria-hidden", "false");
       startMenu.setAttribute("data-open", "true");
       startBtn.setAttribute("aria-expanded", "true");
     }
     function closeMenu() {
+      startMenu.setAttribute("aria-hidden", "true");
       startMenu.setAttribute("data-open", "false");
       startBtn.setAttribute("aria-expanded", "false");
     }
@@ -922,7 +888,6 @@
   ------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
     try {
-      initCursor();
       initBoot();
       initTheme();
       initWallpaper();

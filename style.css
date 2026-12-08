@@ -81,7 +81,7 @@ body{
   height: 100vh;
   width: 100vw;
   -webkit-font-smoothing: antialiased;
-  cursor: none;
+  cursor: auto;
 }
 
 @media (max-width: 720px), (hover: none) and (pointer: coarse){
@@ -105,17 +105,6 @@ code{ font-family: var(--font-mono); }
 
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-}
-
-/* ==========================================================================
-   Custom cursor
-   ========================================================================== */
-.cursor, .cursor-ring{ position: fixed; top:0; left:0; pointer-events:none; z-index: 9999; transform: translate(-50%,-50%); }
-.cursor{ width:6px; height:6px; background: var(--gold); border-radius:50%; }
-.cursor-ring{ width:28px; height:28px; border:1px solid var(--line-strong); border-radius:50%; transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast); }
-.cursor-ring.is-active{ border-color: var(--gold); transform: translate(-50%,-50%) scale(1.4); }
-@media (max-width: 720px), (hover: none) and (pointer: coarse){
-  .cursor, .cursor-ring{ display:none; }
 }
 
 /* ==========================================================================
@@ -634,3 +623,33 @@ code{ font-family: var(--font-mono); }
 #shortcut-list kbd { display: inline-block; width: 1.6rem; color: var(--gold); }
 #app-shortcuts form { margin-top: .75rem; }
 .app-window[data-open="true"][data-minimized="false"] { transition-property: opacity, transform; }
+
+/* The portfolio is the desktop's home surface. Apps open above it. */
+#desktop-icons { display: none; }
+.workbench {
+  position: absolute; inset: var(--statusbar-h) 0 0; overflow: auto;
+  padding: clamp(1.5rem, 5vh, 4rem) clamp(1.25rem, 6vw, 6rem) calc(var(--taskbar-h) + 3rem);
+}
+.workbench-inner { max-width: 69rem; margin: auto; }
+.identity { display: flex; align-items: center; gap: .9rem; }
+.identity img { object-fit: cover; border-radius: 50%; }
+.identity h1 { font: 600 1.25rem/1.2 var(--font-ui); margin: 0; }
+.identity p, .work-index span { color: var(--ink-dim); font: .84rem/1.5 var(--font-mono); margin: .25rem 0 0; }
+.research-lead { margin: clamp(2rem, 6vh, 5rem) 0; }
+.research-lead h2 { max-width: 18ch; margin: 0; font: 400 clamp(2.65rem, 6.4vw, 6rem)/1.02 var(--font-display); letter-spacing: -.045em; }
+.research-lead em { color: var(--gold); }
+.research-lead p { max-width: 62ch; margin: 1.25rem 0; font-size: 1.06rem; line-height: 1.65; }
+.research-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.research-links a { text-decoration: underline; text-underline-offset: .3em; padding: .4rem 0; }
+.work-index { border-top: 1px solid var(--line-strong); display: grid; grid-template-columns: repeat(4, 1fr); }
+.work-index > * { padding: 1rem .5rem 1rem 0; text-align: left; display: grid; }
+.work-index strong { font: 600 1.1rem var(--font-ui); }
+.workbench :is(a,button):hover strong { text-decoration: underline; }
+.workbench :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.start-menu { max-height: calc(100dvh - var(--statusbar-h) - 1rem); overflow: auto; }
+@media (max-width: 650px) {
+  .desktop { height: 100dvh; }
+  .work-index { grid-template-columns: repeat(2, 1fr); }
+  .status-bar-menu { display: none; }
+}
+.identity-contact { margin-left: auto; font-size: .9rem; text-decoration: underline; text-underline-offset: .25em; }
