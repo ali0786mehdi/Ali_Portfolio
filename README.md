@@ -76,8 +76,8 @@ You can also double-click `index.html`. There is no build step or `npm install` 
 ### AIMM & RAG System
 
 The portfolio features a hybrid Retrieval-Augmented Generation (RAG) system running both client-side and server-side:
-- **Client-side RAG (`rag-engine.js`):** A zero-dependency hybrid retrieval engine utilizing BM25Okapi lexical search, 64-dimensional dense semantic subword n-gram vector embeddings with cosine similarity, reciprocal rank fusion, reranking, and citation-backed grounded answer generation.
-- **Interactive RAG Lab (`rag-lab.html` / `rag-lab.js`):** A visual RAG laboratory allowing visitors to experiment with chunking strategies, inspect candidates on an interactive 2D vector similarity canvas, review pipeline execution traces, evaluate confidence/hallucination risk, and compare extractive vs. synthesized grounded answers.
+- **Shared retrieval utilities (`rag-engine.js`):** Sentence-aware chunking and BM25 ranking. AIMM also uses hashed character features and a deterministic extractive fallback.
+- **Interactive RAG Lab (`rag-lab.html` / `rag-lab.js`):** Split notes into passages, retrieve up to three matches with BM25, and generate an answer with quantized FLAN-T5 Small in a browser worker. Model files download on demand. Source text and inference stay on the device. Passage links show which evidence entered the model’s context window.
 - **Serverless AIMM (`netlify/functions/aimm.js`):** Serverless endpoint that performs hybrid retrieval over Ali's portfolio knowledge base, augments prompts for Google Gemini (with fallbacks across models), and returns citations. If the server function or API key is not configured, the assistant automatically falls back to client-side RAG generation with zero interruption.
 
 ## Project Structure
@@ -89,8 +89,9 @@ Ali_Portfolio/
 ├── script.js        Window manager, terminal, AIMM, forms, and interactions
 ├── rag-engine.js    Universal Hybrid RAG engine (BM25 + Dense Vectors + Citations)
 ├── rag-lab.html     Interactive RAG Lab workbench
-├── rag-lab.js       RAG Lab UI controller, 2D vector canvas, and charts
-├── rag-lab.css      RAG Lab design tokens, layout, and visual meters
+├── rag-lab.js       RAG Lab source indexing and retrieval interface
+├── rag-model.js     On-demand FLAN-T5 generation worker
+├── rag-lab.css      RAG Lab layout and styles
 ├── netlify/         Netlify Function configuration and serverless functions
 │   └── functions/
 │       └── aimm.js  Serverless RAG endpoint backed by Gemini API
@@ -106,14 +107,11 @@ Ali_Portfolio/
 
 This portfolio is intentionally framework-free. The interface is small enough to solve with browser APIs, so keeping it dependency-free makes the code easier to inspect, deploy, and maintain. It also keeps the focus on the interaction design rather than a build pipeline.
 
-### Hybrid RAG Engine Design
+### Reproduce a grounded answer
 
-Rather than a simple keyword lookup or external vector database dependency, `rag-engine.js` implements:
-1. **Sentence-aware Chunking:** Preserves semantic paragraphs and sentence boundaries with configurable sliding overlap.
-2. **Dense Semantic Embeddings:** Computes 64-dimensional subword character n-gram hashing vectors that are L2-normalized for cosine similarity.
-3. **BM25Okapi Lexical Search:** Applies term frequency saturation and document length normalization (`k1=1.5`, `b=0.75`).
-4. **Hybrid Rank Fusion & Reranking:** Combines dense semantic similarity and sparse BM25 scores with phrase proximity boosts and query coverage reranking.
-5. **Grounded Generation & Guardrails:** Synthesizes responses strictly backed by retrieved evidence sentences, providing exact `[C1]` citation anchors and computing confidence and hallucination risk metrics.
+Serve the project over HTTP on localhost or HTTPS. Open the lab, choose **My notes**, and enter “The lighthouse opens at seven in the morning.” Index the source, ask “When does the lighthouse open?”, select **Find passages**, then **Generate from evidence**. Inspect the linked passage. Change seven to nine, reindex, and repeat.
+
+Retrieval uses BM25 over sentence-aware chunks. Positive scores identify lexical matches and are normalized within each query. The worker packs the highest-ranked passages into a 512-token input and runs quantized FLAN-T5 Small via Transformers.js and WebAssembly. The first generation requires network access to the model and runtime. Missing terms produce no candidate. Even a relevant passage can omit the answer, and generated text can be incorrect.
 
 ### State and persistence
 

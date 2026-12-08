@@ -2,3 +2,11 @@
 .citation{cursor:pointer;transition:all .2s ease}.citation:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 8px rgba(201,168,76,.6)}.chunk{transition:border-color .2s,background .2s}.chunk.highlighted{border-color:var(--gold);background:rgba(201,168,76,.1)}.score-row{cursor:pointer;padding:.2rem .4rem;border-radius:4px;transition:background .15s}.score-row:hover{background:var(--panel2)}.score-breakdown{font-size:.58rem;color:var(--muted);margin-top:2px;display:flex;gap:.5rem}.score-tag{color:var(--faint)}.score-tag b{color:var(--gold)}
 .graph-wrap{position:relative}.graph-tooltip{position:absolute;pointer-events:none;background:rgba(19,19,24,.95);border:1px solid var(--gold);padding:.4rem .6rem;border-radius:4px;font:.65rem var(--mono);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.6);transform:translate(-50%,-120%);opacity:0;transition:opacity .15s;z-index:20;white-space:nowrap}.graph-tooltip.visible{opacity:1}
 
+
+.button[hidden] { display: none; }
+.button:disabled { opacity: .55; cursor: default; }
+#search button, #index, #model-status { margin-top: .8rem; }
+#results .chunk, #chunks .chunk { margin: .65rem 0; }
+#results p, #chunks p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#chunks { max-height: 24rem; overflow: auto; }
+#sources a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; }
