@@ -503,16 +503,16 @@
   const DATASETS = {
     portfolio: `Ali Mehdi Mirza is a Computer Engineering student at Vidyalankar Institute of Technology (VIT), Mumbai, maintaining a high academic standing with a CGPA of 9.24 out of 10. He specializes in full-stack web development and AI-driven systems.
 
-Ali's core technical stack includes the MERN stack (MongoDB, Express.js, React, Node.js), TypeScript, Prisma, PostgreSQL, Docker, and Python. For artificial intelligence and generative applications, he leverages the Google Gemini API, OpenAI APIs, and modern RAG pipeline architectures. He also practices data structures and algorithms (DSA) in Python and JavaScript.
+Ali works with TypeScript, Node.js, React, PostgreSQL, MongoDB and Redis. His machine learning work includes a small character-level GPT in PyTorch and a study of traffic forecasts under sensor failure.
 
 His key featured projects include:
-1. AuthForge: A production-ready authentication API built with TypeScript, Express, PostgreSQL, and Prisma. Features include JWT token rotation, Role-Based Access Control (RBAC), OAuth2 integration, Two-Factor Authentication (2FA), and distributed rate limiting.
-2. Nexora: An event-driven real-time chat platform leveraging WebSockets, Redis Pub/Sub for horizontal scaling, BullMQ queues, and a hybrid PostgreSQL and Redis message storage architecture.
-3. AI-Powered Study Planner: A full-stack MERN application that integrates the Gemini API to analyze student syllabi, exam deadlines, and generate customized day-by-day study schedules with JWT authentication and data persistence.
-4. Mirza Footwear: A complete e-commerce storefront designed, built, and deployed solo for his family's leather shoe business.
+1. AuthForge: A TypeScript authentication API with PostgreSQL, Prisma and Redis. Integration tests cover concurrent session renewal, password resets and email verification.
+2. Nexora: A chat application using Socket.IO, PostgreSQL, MongoDB and Redis. It includes tests for message delivery across two server instances.
+3. AI-Powered Study Planner: A React and Express application that sends a subject, timeframe and starting level to Gemini to generate daily tasks. It does not provide login or database storage.
+4. Mirza Footwear: A storefront project for a family footwear business, with a separate Express backend project for carts, products and orders.
 
 Ali's professional and open source experience includes:
-- Social Summer of Code (SSoC) 2026: Selected contributor engineering algorithmic optimizations in Algo-Infinity-Verse and intelligent automation workflows in AI-Agent-Automation.
+- Social Summer of Code (SSoC) 2026: Contributed to Algo-Infinity-Verse and AI-Agent-Automation.
 - Outlier AI (May 2025 - July 2025): Freelance AI Trainer training and evaluating large language models via prompt engineering, data annotation, and RLHF response quality evaluation.
 - Math Tutor at Excellent-Avon Group Tuitions: Taught mathematics and problem-solving to students across multiple boards.
 
