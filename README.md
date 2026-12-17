@@ -34,9 +34,9 @@ AliOS presents my experience, projects, skills, and contact details inside a lig
 | Project | Description | Links |
 | --- | --- | --- |
 | **AuthForge** | Authentication API built with TypeScript, Express, PostgreSQL, and Prisma, including JWT rotation, RBAC, OAuth2, 2FA, and rate limiting. | [Repository](https://github.com/ali0786mehdi/authforge) |
-| **Nexora** | Real-time chat platform exploring WebSockets, Redis Pub/Sub, queues, and scalable backend architecture. | [Repository](https://github.com/ali0786mehdi/nexora) |
+| **Nexora** | Socket.IO chat with public channels, private messages and a [two-server recovery test](https://github.com/ali0786mehdi/Nexora/blob/main/test/operations/recovery.mjs). | [Repository](https://github.com/ali0786mehdi/nexora) |
 | **AI-Powered Study Planner** | React and Express application that requests daily study tasks from Gemini. | [Live demo](https://ai-study-planner-using-gemini.vercel.app/) · [Repository](https://github.com/ali0786mehdi/AI-Study-Planner-using-gemini) |
-| **Bitly** | Short links and click analytics with PostgreSQL and Redis. | [Repository](https://github.com/ali0786mehdi/Bitly) |
+| **Snip** | Short links and click analytics with PostgreSQL and Redis. | [Repository](https://github.com/ali0786mehdi/Bitly) |
 | **SSoC contributions** | Open-source work across algorithmic solutions and AI-driven automation projects. | [Algo-Infinity-Verse](https://github.com/Eshajha19/Algo-Infinity-Verse) · [AI-Agent-Automation](https://github.com/vmDeshpande/ai-agent-automation) |
 
 ## Built With
@@ -87,7 +87,7 @@ Ali_Portfolio/
 ├── index.html       Portfolio markup, desktop shell, windows, and metadata
 ├── style.css        Design tokens, window chrome, themes, responsive styles
 ├── script.js        Window manager, terminal, AIMM, forms, and interactions
-├── rag-engine.js    Universal Hybrid RAG engine (BM25 + Dense Vectors + Citations)
+├── rag-engine.js    BM25 ranking and hashed character features
 ├── rag-lab.html     Interactive RAG Lab workbench
 ├── rag-lab.js       RAG Lab source indexing and retrieval interface
 ├── rag-model.js     On-demand FLAN-T5 generation worker
@@ -142,14 +142,3 @@ Open to backend, full-stack, and platform-engineering internships, remotely or i
 ---
 
 Built with HTML, CSS, JavaScript, and a lot of curiosity by **Ali Mehdi Mirza**.
-
-## Live Demo
-https://username.github.io
-
-## Features
-- Responsive personal portfolio (About, Skills, Projects, Resume, Contact)
-- Hosted free on GitHub Pages
-- Version history tracked with Git and pull requests
-
-## Author
-Ali Mirza - 24102C0054 - TE CMPN C
