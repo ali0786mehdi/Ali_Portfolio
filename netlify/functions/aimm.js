@@ -12,7 +12,7 @@
       - Returns grounded reply with source citations.
    4. If GEMINI_API_KEY is not configured or upstream fails:
       - Gracefully falls back to deterministic grounded RAG synthesis
-        so the assistant always responds accurately.
+        so the assistant can respond without a model call when relevant evidence exists.
    ------------------------------------------------------------------- */
 
 const RagEngine = require('../../rag-engine.js');
@@ -59,7 +59,7 @@ exports.handler = async (event) => {
   let message, history;
   try {
     const body = JSON.parse(event.body || '{}');
-    message = (body.message || '').toString().slice(0, 1000).trim();
+    message = typeof body?.message === 'string' ? body.message.slice(0, 1000).trim() : '';
     history = Array.isArray(body.history) ? body.history.filter(h => h && typeof h.text === 'string').slice(-8) : [];
   } catch (e) {
     return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Invalid JSON body.' }) };

@@ -369,11 +369,11 @@
       const qTerms = tokenize(query).map(stem);
       const candidates = [];
 
-      rankedChunks.filter(c => c.score >= 0.30).slice(0, 3).forEach(c => {
+      rankedChunks.filter(c => c.score >= 0.30 && c.matchedTerms.length > 0).slice(0, 3).forEach(c => {
         c.chunk.sentences.forEach((sent, sIdx) => {
           const sentTerms = tokenize(sent).map(stem);
           const matches = qTerms.filter(t => sentTerms.includes(t));
-          if (matches.length > 0 || c.score > 0.4) {
+          if (matches.length > 0) {
             candidates.push({
               chunkId: c.id,
               source: c.source,
@@ -404,7 +404,13 @@
      * Synthesize grounded answers (Extractive + Fluent LLM simulation)
      */
     static generate(query, rankedChunks) {
-      if (!rankedChunks || rankedChunks.length === 0 || rankedChunks[0].score < 0.30) {
+      // A hashed vector can collide with an unrelated document. Treat the
+      // similarity score as a retrieval hint, not evidence on its own.
+      rankedChunks = (rankedChunks || []).filter(
+        hit => hit.score >= 0.30 && hit.matchedTerms.length > 0
+      );
+      const evidence = this.extractEvidence(query, rankedChunks);
+      if (evidence.length === 0) {
         return {
           abstain: true,
           confidence: 0,
@@ -413,12 +419,12 @@
           citations: [],
           extractiveAnswer: "I could not find sufficient grounded evidence in the indexed knowledge base to answer this query safely. In production RAG, an abstention guardrail prevents fabricating ungrounded information.",
           llmAnswer: "Based on the indexed knowledge, there is no verified context regarding this topic. Please try asking about Ali's background, projects, technical skills, or RAG architecture.",
-          traceSummary: "Query abstained: retrieval confidence below threshold (0.30)."
+          traceSummary: "Query abstained: no matching evidence above the retrieval threshold."
         };
       }
 
-      const evidence = this.extractEvidence(query, rankedChunks);
-      const topChunks = rankedChunks.filter(c => c.score >= 0.30).slice(0, 3);
+      const evidenceIds = new Set(evidence.map(item => item.chunkId));
+      const topChunks = rankedChunks.filter(c => evidenceIds.has(c.id)).slice(0, 3);
       const citations = topChunks.map(c => ({ id: c.id, source: c.source }));
 
       // Confidence score based on top chunk score and query term coverage
@@ -503,7 +509,7 @@
   const DATASETS = {
     portfolio: `Ali Mehdi Mirza is a Computer Engineering student at Vidyalankar Institute of Technology (VIT), Mumbai, maintaining a high academic standing with a CGPA of 9.24 out of 10. He specializes in full-stack web development and AI-driven systems.
 
-Ali works with TypeScript, Node.js, React, PostgreSQL, MongoDB and Redis. His machine learning work includes a small character-level GPT in PyTorch and a study of traffic forecasts under sensor failure.
+Ali's technical skills include TypeScript, Node.js, React, PostgreSQL, MongoDB and Redis. His machine learning work includes a small character-level GPT in PyTorch and a study of traffic forecasts under sensor failure.
 
 His key featured projects include:
 1. AuthForge: A TypeScript authentication API with PostgreSQL, Prisma and Redis. Integration tests cover concurrent session renewal, password resets and email verification.
