@@ -107,6 +107,10 @@ Ali_Portfolio/
 
 This portfolio is intentionally framework-free. The interface is small enough to solve with browser APIs, so keeping it dependency-free makes the code easier to inspect, deploy, and maintain. It also keeps the focus on the interaction design rather than a build pipeline.
 
+### Verify the AIMM retrieval guard
+
+Run `node --test tests/aimm.test.cjs` with Node.js 24. The regression suite verifies that vector-hash collisions without lexical evidence trigger abstention, supported answers cite matching passages, and invalid API inputs do not trigger model requests. The hash-based similarity and confidence scores are retrieval heuristics, not trained semantic embeddings or calibrated probabilities. A successful Gemini call still does not prove the generated answer is factually supported.
+
 ### Reproduce a grounded answer
 
 Serve the project over HTTP on localhost or HTTPS. Open the lab, choose **My notes**, and enter “The lighthouse opens at seven in the morning.” Index the source, ask “When does the lighthouse open?”, select **Find passages**, then **Generate from evidence**. Inspect the linked passage. Change seven to nine, reindex, and repeat.
